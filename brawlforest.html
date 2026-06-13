@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <title>🇩🇪 LAZY GERMAN - GAME FACTORY 🇩🇪</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            font-family: 'Courier New', monospace;
+            user-select: none;
+            background-color: #0a0a2a;
+        }
+        
+        #machDas {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(0,0,0,0.85);
+            color: #ffcc00;
+            padding: 15px 25px;
+            border-radius: 15px;
+            border-left: 5px solid #ffcc00;
+            z-index: 100;
+            font-size: 14px;
+            pointer-events: none;
+            backdrop-filter: blur(5px);
+        }
+        
+        #machDas h1 { margin: 0 0 5px 0; font-size: 20px; }
+        
+        #gesundheit {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(0,0,0,0.85);
+            color: white;
+            padding: 15px;
+            border-radius: 15px;
+            text-align: center;
+            font-weight: bold;
+            z-index: 100;
+            font-size: 18px;
+            pointer-events: none;
+            backdrop-filter: blur(5px);
+        }
+        
+        #healthBar {
+            width: 200px;
+            height: 25px;
+            background: #330000;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-top: 8px;
+            border: 1px solid #ffcc00;
+        }
+        
+        #healthFill {
+            width: 100%;
+            height: 100%;
+            background: #00ff00;
+            transition: width 0.2s;
+        }
+        
+        #punkte {
+            position: absolute;
+            top: 120px;
+            right: 20px;
+            background: rgba(0,0,0,0.85);
+            color: #ffcc00;
+            padding: 15px;
+            border-radius: 15px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 28px;
+            backdrop-filter: blur(5px);
+            pointer-events: none;
+        }
+        
+        #taste {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            background: rgba(0,0,0,0.7);
+            color: #88ff88;
+            padding: 12px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-family: monospace;
+            pointer-events: none;
+        }
+        
+        #gameOverScreen {
+            position: absolute;
+            top: 24px;
+            right: 24px;
+            transform: none;
+            background: rgba(0,0,0,0.95);
+            color: #ff4444;
+            padding: 50px;
+            border-radius: 30px;
+            text-align: center;
+            display: none;
+            z-index: 200;
+            border: 3px solid #ffcc00;
+        }
+        
+        #gameOverScreen button {
+            background: #ffcc00; color: black; font-size: 24px; padding: 10px 30px;
+            margin-top: 20px; border: none; border-radius: 10px; cursor: pointer;
+            font-weight: bold; font-family: monospace;
+        }
+        #gameOverScreen button:hover { background: #ffaa00; transform: scale(1.05); }
+        
+        .deutschText {
+            position: absolute; bottom: 20px; right: 20px; color: #888; font-size: 11px;
+            background: rgba(0,0,0,0.5); padding: 5px 10px; border-radius: 5px; pointer-events: none;
+        }
+        
+        #damageIndicator {
+            position: absolute; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: rgba(255, 0, 0, 0); pointer-events: none; z-index: 50;
+            transition: background 0.1s ease;
+        }
+        
+        #loadingSign {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            color: #ffcc00; font-size: 24px; background: rgba(0,0,0,0.85);
+            padding: 20px 40px; border-radius: 10px; border: 2px solid #ffcc00; z-index: 300;
+        }
+
+        /* ==================== bedienung per touch (mobil) ==================== */
+        .touch-control { display: none; }
+        body.touch .touch-control { display: flex; }
+        body.touch #taste { display: none; }
+
+        #joyBase {
+            position: absolute; bottom: 32px; left: 32px;
+            width: 150px; height: 150px; border-radius: 50%;
+            background: rgba(0,0,0,0.35); border: 2px solid rgba(255,204,0,0.55);
+            z-index: 150; touch-action: none;
+            align-items: center; justify-content: center;
+        }
+        #joyKnob {
+            width: 64px; height: 64px; border-radius: 50%;
+            background: rgba(255,204,0,0.85); border: 2px solid #fff;
+            pointer-events: none;
+        }
+        #btnZone {
+            position: absolute; bottom: 44px; right: 32px;
+            flex-direction: column-reverse; gap: 20px; z-index: 150; touch-action: none;
+        }
+        .atkBtn {
+            width: 88px; height: 88px; border-radius: 50%;
+            background: rgba(0,0,0,0.5); border: 3px solid #ffcc00; color: #fff;
+            font-size: 40px; line-height: 1;
+            display: flex; align-items: center; justify-content: center;
+            touch-action: none; user-select: none; -webkit-user-select: none;
+        }
+        .atkBtn:active { background: rgba(255,204,0,0.4); transform: scale(0.94); }
+        #btnSlash { border-color: #ff5555; }
+
+        /* ==================== kleine bildschirme (telefon) ==================== */
+        @media (max-width: 560px) {
+            #machDas { top: 10px; left: 10px; padding: 8px 12px; font-size: 11px; border-radius: 10px; max-width: 52vw; }
+            #machDas h1 { font-size: 14px; }
+            #machDas > div { font-size: 9px !important; }
+            #gesundheit { top: 10px; right: 10px; padding: 8px 10px; font-size: 13px; }
+            #healthBar { width: 130px; height: 18px; }
+            #punkte { top: 78px; right: 10px; padding: 7px 10px; font-size: 14px; }
+            #joyBase { width: 120px; height: 120px; bottom: 22px; left: 22px; }
+            #joyKnob { width: 52px; height: 52px; }
+            #btnZone { bottom: 30px; right: 22px; gap: 16px; }
+            .atkBtn { width: 72px; height: 72px; font-size: 32px; }
+            .deutschText { display: none; }
+            #gameOverScreen { padding: 24px; right: 12px; top: 12px; font-size: 14px; border-radius: 18px; }
+            #gameOverScreen button { font-size: 18px; padding: 8px 20px; }
+        }
+    </style>
+</head>
+<body>
+    <div id="damageIndicator"></div>
+    <div id="loadingSign">⏳ Lade dein 3D-Modell (Remy)...</div>
+
+    <div id="machDas">
+        <h1>⚔️ SCHLACHT IM SCHWARZWALD ⚔️</h1>
+        <div>🇩🇪 Ein Spiel für faule Deutsche 🇩🇪</div>
+        <div style="font-size: 11px; color: #aaa; margin-top: 5px;">Keine Arbeit - Nur Spaß!</div>
+    </div>
+    
+    <div id="gesundheit">
+        🩸 LEBEN
+        <div id="healthBar"><div id="healthFill"></div></div>
+    </div>
+    
+    <div id="punkte">🎯 PUNKTE: <span id="scoreValue">0</span> &nbsp;|&nbsp; 👾 GEGNER: <span id="enemiesLeft">4</span></div>
+    <div id="taste">🎮 WASD/Pfeile = Bewegen | LEER = Schwert | Z = Tritt | ☠️ Überleben!</div>
+    <div class="deutschText">🇩🇪 "Arbeit ist doof - Spielen ist gut!" 🇩🇪</div>
+    
+    <div id="joyBase" class="touch-control"><div id="joyKnob"></div></div>
+    <div id="btnZone" class="touch-control">
+        <div id="btnSlash" class="atkBtn">⚔️</div>
+        <div id="btnKick" class="atkBtn">🦵</div>
+    </div>
+
+    <div id="gameOverScreen">
+        <span id="goTitle">💀 GAME OVER DU HAST VERLOREN 💀</span><br><br>
+        📊 PUNKTE: <span id="finalScore">0</span><br>
+        👾 GEGNER GETÖTET: <span id="enemiesKilled">0</span><br><br>
+        <button onclick="location.reload()">🔄 NOCHMAL SPIELEN</button>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/fflate@0.7.4/umd/index.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/FBXLoader.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/utils/SkeletonUtils.js"></script>
+
+    <script>
+        // קובץ הדמות נטען ישירות מהדיסק (חייב לרוץ דרך שרת מקומי, לא file://)
+        const characterData = "paladin.glb";   // skinned body (converted from FBX 6100 -> GLB)
+        const animFiles = { walk: "walk.glb", slash: "slash.glb", kick: "kick.glb", death: "death.glb" };  // clip-only Mixamo files (GLB)
+
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x05070d);          // שמי לילה כמעט שחורים
+        scene.fog = new THREE.FogExp2(0x070912, 0.013);        // ערפל בית-קברות
+        
+        const camera = new THREE.PerspectiveCamera(65, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.set(0, 2.6, -6.5);
+        
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.outputEncoding = THREE.sRGBEncoding;   // צבעי טקסטורה נכונים ל-GLB
+        renderer.shadowMap.enabled = true;
+        document.body.appendChild(renderer.domElement);
+        
+        // תאורת ירח קרה
+        const ambientLight = new THREE.AmbientLight(0x36405e);
+        scene.add(ambientLight);
+
+        const mainLight = new THREE.DirectionalLight(0x9fb4e6, 0.9);   // אור ירח כחלחל
+        mainLight.position.set(6, 14, 4);
+        mainLight.castShadow = true;
+        mainLight.shadow.mapSize.set(1024, 1024);
+        scene.add(mainLight);
+
+        const backLight = new THREE.PointLight(0x3355aa, 0.5);
+        backLight.position.set(-3, 5, -5);
+        scene.add(backLight);
+        
+        // ==================== קרקע בית הקברות ====================
+        const groundMat = new THREE.MeshStandardMaterial({ color: 0x14160f, roughness: 0.97 });
+        const ground = new THREE.Mesh(new THREE.PlaneGeometry(140, 140), groundMat);
+        ground.rotation.x = -Math.PI / 2;
+        ground.position.y = 0;          // מישור ההליכה (רגלי הדמויות ב-y=0)
+        ground.receiveShadow = true;
+        scene.add(ground);
+
+        // מעגל זימון מאיר במרכז (מחליף את טבעות הדגל)
+        const ringMat = new THREE.MeshStandardMaterial({ color: 0x1b3a28, emissive: 0x0f5a32, emissiveIntensity: 0.9 });
+        for(let i = 0; i < 3; i++) {
+            const ring = new THREE.Mesh(new THREE.TorusGeometry(1.6 + i*0.6, 0.07, 16, 80), ringMat);
+            ring.rotation.x = Math.PI / 2;
+            ring.position.y = 0.02;
+            scene.add(ring);
+        }
+
+        // ==================== נכסי בית הקברות (Kenney Graveyard Kit, CC0) ====================
+        const envLoader = new THREE.GLTFLoader();
+        const ENV = "env/";
+        const ENV_SCALE = 2.7;
+        const colliders = [];
+        const walls = [];
+        const avoidCircles = [];
+
+                // scatter N placements in an annulus rMin..rMax (keeps center clear)
+        function scatter(n, rMin, rMax) {
+            const out = [];
+            for(let i = 0; i < n; i++) {
+                const a = Math.random() * Math.PI * 2;
+                const r = rMin + Math.random() * (rMax - rMin);
+                const sc = 0.85 + Math.random() * 0.3;
+                out.push({ x: Math.cos(a) * r, z: Math.sin(a) * r, s: sc });
+            }
+            return out;
+        }
+
+        // load a GLB at a uniform world scale (realistic proportions) + register a circle collider
+        function placeProp(file, placements, opts) {
+            opts = opts || {};
+            envLoader.load(ENV + file, function (gltf) {
+                const proto = gltf.scene;
+                const bb = new THREE.Box3().setFromObject(proto);
+                const sz = new THREE.Vector3(); bb.getSize(sz);
+                proto.traverse(function (c) {
+                    if (c.isMesh) {
+                        c.castShadow = !!opts.shadow;
+                        c.receiveShadow = true;
+                        if (c.material) {
+                            c.material.metalness = 0.0;
+                            if (c.material.map) c.material.map.encoding = THREE.sRGBEncoding;
+                        }
+                    }
+                });
+                placements.forEach(function (pl) {
+                    const inst = proto.clone();
+                    const sc = ENV_SCALE * (pl.s || 1);
+                    inst.scale.setScalar(sc);
+                    const bb2 = new THREE.Box3().setFromObject(inst);
+                    inst.position.set(pl.x, -bb2.min.y, pl.z);
+                    inst.rotation.y = (pl.r !== undefined) ? pl.r : Math.random() * Math.PI * 2;
+                    scene.add(inst);
+                    if (opts.collide) {
+                        const r = Math.max(sz.x, sz.z) * 0.5 * sc * (opts.colliderFactor || 0.95);
+                        colliders.push({ x: pl.x, z: pl.z, r: r });
+                        avoidCircles.push({ x: pl.x, z: pl.z, r: r });
+                    }
+                });
+            }, undefined, function (e) { console.log("env prop failed: " + file, e); });
+        }
+
+        // ---- procedural, enterable mausoleum: big stone shell + central tomb + engraved names ----
+        const stoneMat     = new THREE.MeshStandardMaterial({ color: 0x8a8a86, roughness: 0.95, metalness: 0 });
+        const stoneDarkMat = new THREE.MeshStandardMaterial({ color: 0x6f6f6b, roughness: 0.95, metalness: 0 });
+        const TOMB_NAMES = [
+            ['HEINRICH KÖHLER', '1782 \u2014 1834'],
+            ['GRETA VON BERG',  '1801 \u2014 1859'],
+            ['WILHELM FUCHS',   '1775 \u2014 1840'],
+            ['MATHILDA REUSS',  '1812 \u2014 1871'],
+            ['JOHANN HOLZER',   '1768 \u2014 1829']
+        ];
+        function plaqueTexture(name, dates) {
+            const c = document.createElement('canvas'); c.width = 256; c.height = 128;
+            const g = c.getContext('2d');
+            g.fillStyle = '#444039'; g.fillRect(0, 0, 256, 128);
+            g.strokeStyle = '#8a8378'; g.lineWidth = 6; g.strokeRect(10, 10, 236, 108);
+            g.textAlign = 'center';
+            g.fillStyle = '#bdb6a6'; g.font = '17px Georgia, serif'; g.fillText('\u2020 R.I.P. \u2020', 128, 30);
+            g.fillStyle = '#d8d2c4'; g.font = 'bold 25px Georgia, serif'; g.fillText(name, 128, 62);
+            g.font = '20px Georgia, serif'; g.fillText(dates, 128, 96);
+            const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t;
+        }
+
+        // door opening faces local +z; collision matches the visible geometry exactly.
+        function addBuilding(x, z, yaw, scaleMul) {
+            const m = scaleMul || 1;
+            const IW = 6 * m, ID = 7 * m, WH = 6 * m, WT = 0.6, DG = 1.9;  // interior half-x/z, wall height, thickness, door half-gap
+            const grp = new THREE.Group();
+            grp.position.set(x, 0, z); grp.rotation.y = yaw; scene.add(grp);
+
+            function box(w, h, d, px, py, pz, mat) {
+                const me = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat || stoneMat);
+                me.position.set(px, py, pz); me.castShadow = true; me.receiveShadow = true;
+                grp.add(me); return me;
+            }
+            const segW = IW - DG;
+            // shell
+            box(2 * (IW + WT), 0.3, 2 * (ID + WT), 0, -0.14, 0, stoneDarkMat);          // floor (top ~flush with ground)
+            box(WT, WH, 2 * (ID + WT), -(IW + WT / 2), WH / 2, 0);                        // left wall
+            box(WT, WH, 2 * (ID + WT),  (IW + WT / 2), WH / 2, 0);                        // right wall
+            box(2 * IW, WH, WT, 0, WH / 2, -(ID + WT / 2));                               // back wall
+            box(segW, WH, WT, -(DG + segW / 2), WH / 2, (ID + WT / 2));                   // front-left of door
+            box(segW, WH, WT,  (DG + segW / 2), WH / 2, (ID + WT / 2));                   // front-right of door
+            box(2 * DG, WH - 4 * m, WT, 0, WH - (WH - 4 * m) / 2, (ID + WT / 2));         // lintel above door
+            box(2 * (IW + WT) + 0.8, 0.5, 2 * (ID + WT) + 0.8, 0, WH + 0.25, 0, stoneDarkMat); // roof slab
+            box(2 * IW, 0.6, 2 * ID, 0, WH + 0.7, 0, stoneMat);                           // roof cap
+            // central sarcophagus
+            box(2.4, 0.5, 4.2, 0, 0.4, 0, stoneMat);          // base
+            box(2.0, 0.9, 3.8, 0, 0.9, 0, stoneDarkMat);      // body
+            box(2.3, 0.3, 4.1, 0, 1.5, 0, stoneMat);          // lid
+            box(0.18, 1.1, 0.18, 0, 2.2, -1.6, stoneMat);     // headstone cross (vertical)
+            box(0.7, 0.18, 0.18, 0, 2.35, -1.6, stoneMat);    // headstone cross (arms)
+            // interior light so the tomb reads under the roof
+            const lamp = new THREE.PointLight(0xffd9a0, 1.5, 24);
+            lamp.position.set(0, WH - 1.2, 0); grp.add(lamp);
+            // engraved name plaques on the interior walls
+            function plaque(name, dates, px, py, pz, ry) {
+                const pl = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.8),
+                    new THREE.MeshStandardMaterial({ map: plaqueTexture(name, dates), roughness: 0.9, metalness: 0 }));
+                pl.position.set(px, py, pz); pl.rotation.y = ry; grp.add(pl);
+            }
+            const eyH = 2.4;
+            plaque(TOMB_NAMES[0][0], TOMB_NAMES[0][1], -IW + 0.05, eyH,  2.4, Math.PI / 2);   // left wall
+            plaque(TOMB_NAMES[1][0], TOMB_NAMES[1][1], -IW + 0.05, eyH, -2.4, Math.PI / 2);
+            plaque(TOMB_NAMES[2][0], TOMB_NAMES[2][1],  IW - 0.05, eyH,  2.4, -Math.PI / 2);  // right wall
+            plaque(TOMB_NAMES[3][0], TOMB_NAMES[3][1],  IW - 0.05, eyH, -2.4, -Math.PI / 2);
+            plaque(TOMB_NAMES[4][0], TOMB_NAMES[4][1],  0, eyH, -ID + 0.05, 0);               // back wall
+
+            // collision: rotate local centers into world; door gap stays open, tomb is solid
+            const cs = Math.cos(yaw), sn = Math.sin(yaw);
+            function pushWall(lx, lz, hw, hd) {
+                walls.push({ x: x + lx * cs - lz * sn, z: z + lx * sn + lz * cs, hw: hw, hd: hd, angle: yaw });
+            }
+            pushWall(-(IW + WT / 2), 0, WT / 2, ID + WT);                 // left
+            pushWall( (IW + WT / 2), 0, WT / 2, ID + WT);                 // right
+            pushWall(0, -(ID + WT / 2), IW, WT / 2);                      // back
+            pushWall(-(DG + segW / 2), (ID + WT / 2), segW / 2, WT / 2);  // front-left
+            pushWall( (DG + segW / 2), (ID + WT / 2), segW / 2, WT / 2);  // front-right
+            pushWall(0, 0, 1.2, 2.1);                                     // central tomb
+            avoidCircles.push({ x: x, z: z, r: Math.max(IW, ID) + WT + 1.5 });
+        }
+
+        // push a circle (a character) out of every obstacle - circles + walls
+        function resolveObstacles(pos, radius) {
+            for (let k = 0; k < colliders.length; k++) {
+                const c = colliders[k];
+                const dx = pos.x - c.x, dz = pos.z - c.z;
+                let d = Math.hypot(dx, dz); const min = radius + c.r;
+                if (d < min) {
+                    if (d < 1e-4) { pos.x += min; }
+                    else { pos.x += (dx / d) * (min - d); pos.z += (dz / d) * (min - d); }
+                }
+            }
+            for (let k = 0; k < walls.length; k++) {
+                const w = walls[k];
+                const cs = Math.cos(-w.angle), sn = Math.sin(-w.angle);
+                const lx = (pos.x - w.x) * cs - (pos.z - w.z) * sn;
+                const lz = (pos.x - w.x) * sn + (pos.z - w.z) * cs;
+                const qx = Math.max(-w.hw, Math.min(w.hw, lx));
+                const qz = Math.max(-w.hd, Math.min(w.hd, lz));
+                let ddx = lx - qx, ddz = lz - qz; let dd = Math.hypot(ddx, ddz);
+                if (dd < radius) {
+                    let nx, nz, push;
+                    if (dd > 1e-4) { nx = ddx / dd; nz = ddz / dd; push = radius - dd; }
+                    else {
+                        const ox = w.hw - Math.abs(lx), oz = w.hd - Math.abs(lz);
+                        if (ox < oz) { nx = (lx < 0 ? -1 : 1); nz = 0; push = radius + ox; }
+                        else { nx = 0; nz = (lz < 0 ? -1 : 1); push = radius + oz; }
+                    }
+                    const lpx = lx + nx * push, lpz = lz + nz * push;
+                    const cs2 = Math.cos(w.angle), sn2 = Math.sin(w.angle);
+                    pos.x = w.x + lpx * cs2 - lpz * sn2;
+                    pos.z = w.z + lpx * sn2 + lpz * cs2;
+                }
+            }
+        }
+
+        // --- gravestones scattered across the grounds (center r>5 kept clear) ---
+        placeProp('gravestone-round.glb',  scatter(30, 5, 58), { collide: true });
+        placeProp('gravestone-bevel.glb',  scatter(24, 5, 58), { collide: true });
+        placeProp('gravestone-broken.glb', scatter(18, 5, 58), { collide: true });
+        placeProp('gravestone-cross.glb',  scatter(20, 5, 58), { collide: true });
+        placeProp('gravestone-wide.glb',   scatter(16, 5, 58), { collide: true });
+        placeProp('cross.glb',             scatter(14, 6, 58), { collide: true });
+        placeProp('grave.glb',             scatter(20, 6, 58), { collide: true, colliderFactor: 0.85 });
+        placeProp('rocks.glb',             scatter(16, 5, 60), { collide: true, colliderFactor: 0.8 });
+        placeProp('urn-round.glb',         scatter(10, 6, 56), { collide: true, colliderFactor: 0.75 });
+
+        // --- pines (collide around the trunk) ---
+        placeProp('pine.glb',              scatter(24, 10, 62), { collide: true, colliderFactor: 0.5, shadow: true });
+        placeProp('pine-crooked.glb',      scatter(18, 12, 62), { collide: true, colliderFactor: 0.5, shadow: true });
+        placeProp('pine-fall-crooked.glb', scatter(14, 14, 62), { collide: true, colliderFactor: 0.5, shadow: true });
+
+        // --- small tombs scattered ---
+        placeProp('crypt-small.glb',       scatter(8, 12, 55), { collide: true, shadow: true });
+
+        // --- lamp posts with flame ---
+        const lampPos = [{x:10,z:10},{x:-10,z:10},{x:10,z:-10},{x:-10,z:-10},{x:0,z:24},{x:0,z:-24}];
+        placeProp('lightpost-single.glb', lampPos.map(function(p){ return {x:p.x, z:p.z, r:0}; }), { collide: true, colliderFactor: 0.7, shadow: true });
+        lampPos.forEach(function(p){
+            const flame = new THREE.PointLight(0xff8c3a, 1.2, 20);
+            flame.position.set(p.x, 4.2, p.z);
+            scene.add(flame);
+        });
+
+        // --- enterable buildings ---
+        addBuilding(-24, -12, 0);
+        addBuilding(28, 16, Math.PI);
+        addBuilding(-30, 26, Math.PI / 2);
+        
+        // ==================== שחקן (טעינת הדמות המוטמעת שלך) ====================
+        const playerGroup = new THREE.Group();
+        scene.add(playerGroup);
+
+        // מודל גיבוי זמני בזמן שהקוד מעבד את ה-FBX
+        const fallbackMat = new THREE.MeshStandardMaterial({ color: 0x333333 });
+        const fallbackBody = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 1.6, 8), fallbackMat);
+        fallbackBody.position.y = 0.8;
+        playerGroup.add(fallbackBody);
+
+        // ---- סרגל בריאות תלת-מימדי מעל ראש הגיבור (billboard) ----
+        const HERO_BAR_W = 1.4;
+        const heroBar = new THREE.Group();
+        const heroBarBg = new THREE.Mesh(new THREE.PlaneGeometry(HERO_BAR_W, 0.2), new THREE.MeshBasicMaterial({ color: 0x220000 }));
+        const heroBarFill = new THREE.Mesh(new THREE.PlaneGeometry(HERO_BAR_W - 0.06, 0.14), new THREE.MeshBasicMaterial({ color: 0x00ff00 }));
+        heroBarFill.position.z = 0.01;
+        heroBar.add(heroBarBg); heroBar.add(heroBarFill);
+        heroBar.visible = false;   // מופיע אחרי שהדמות נטענה
+        scene.add(heroBar);
+
+        let mixer;
+        let walkAction = null, isAttacking = false, isDead = false;
+        const clock = new THREE.Clock();
+
+        // טעינת גוף הדמות (paladin.glb) ואז החלת קליפ ההליכה עליו
+        const TARGET_HEIGHT = 1.8;   // גובה רצוי של הדמות ביחידות המשחק
+        const actions = {};          // clip-name -> AnimationAction
+        const loader = new THREE.GLTFLoader();
+        loader.load(characterData, function (gltf) {
+            playerGroup.remove(fallbackBody); // מסיר את הגליל הזמני
+            const object = gltf.scene;
+
+            // התאמת קנה מידה אוטומטית: מחשב את גובה הדמות ומכווץ אותו לגובה היעד
+            const box = new THREE.Box3().setFromObject(object);
+            const size = new THREE.Vector3();
+            box.getSize(size);
+            const scale = (size.y > 0) ? (TARGET_HEIGHT / size.y) : 1;
+            object.scale.setScalar(scale);
+
+            // הצמדת כפות הרגליים לקרקע (y=0)
+            const box2 = new THREE.Box3().setFromObject(object);
+            object.position.y -= box2.min.y;
+
+            object.traverse(function (child) {
+                if (child.isMesh) {
+                    child.castShadow = true;
+                    child.receiveShadow = true;
+                    child.frustumCulled = false;   // מונע היעלמות עקב bounding-box של skinning
+                    if (child.material) {
+                        // החומר שהומר מ-FBX מגיע עם metalness שגורם להופעה שחורה ללא env-map
+                        child.material.metalness = 0.0;
+                        child.material.roughness = 0.8;
+                        if (child.material.map) child.material.map.encoding = THREE.sRGBEncoding;
+                        child.material.needsUpdate = true;
+                    }
+                }
+            });
+
+            playerGroup.add(object);
+
+            // mixer פועל על שלד הדמות; הקליפים מגיעים מקבצים נפרדים (Without Skin)
+            mixer = new THREE.AnimationMixer(object);
+            heroBar.visible = true;
+
+            // כשהתקפה נגמרת — חזרה להליכה (לא חוזרים אם הדמות מתה)
+            mixer.addEventListener('finished', function (ev) {
+                if (isDead) return;
+                isAttacking = false;
+                if (ev && ev.action) ev.action.fadeOut(0.1);
+                if (walkAction) { walkAction.reset(); walkAction.setEffectiveWeight(1); walkAction.play(); }
+                // updateLocomotion (next frame) re-pauses the walk if the hero is standing still
+            });
+
+            // טוען כל קובץ אנימציה ומחיל את הקליפ שלו על שלד הדמות
+            const animLoader = new THREE.GLTFLoader();
+            Object.entries(animFiles).forEach(function ([name, file]) {
+                animLoader.load(file, function (animGltf) {
+                    if (animGltf.animations && animGltf.animations.length > 0) {
+                        const clip = animGltf.animations[0];
+                        clip.name = name;
+                        if (name === "walk") {
+                            // strip the root/hips translation so the walk plays IN PLACE
+                            // (otherwise the hips drift forward then snap back each loop = jitter)
+                            clip.tracks = clip.tracks.filter(function (t) {
+                                return !(t.name.endsWith('.position') && /hips|root|armature/i.test(t.name));
+                            });
+                        }
+                        const action = mixer.clipAction(clip);
+                        actions[name] = action;
+                        if (name === "walk") {
+                            walkAction = action;
+                            action.play();
+                            action.paused = true;          // stand still until WASD / arrows are pressed
+                        } else {
+                            action.setLoop(THREE.LoopOnce); // attacks + death play once
+                            action.clampWhenFinished = true;
+                        }
+                    }
+                    document.getElementById('loadingSign').style.display = 'none';
+                }, undefined, function (e) {
+                    console.log("Animation '" + name + "' failed to load.", e);
+                    document.getElementById('loadingSign').style.display = 'none';
+                });
+            });
+        }, undefined, function (e) {
+            console.log("Paladin model failed to load.", e);
+            document.getElementById('loadingSign').style.display = 'none';
+        });
+        
+        let playerPos = { x: 0, z: 0 };
+        let playerHealth = 100;
+        let score = 0;
+        let enemiesKilled = 0;
+        let attackTimer = 0;
+        let attackCooldown = 0.35;
+        
+        // ==================== אויבים (מפלצות כרוב כבוש) ====================
+        // ---- the brawler enemy: a skinned mutant with taunt + two fighting styles (punch / sword slash) ----
+        let mutantProto = null;
+        const mutantClips = {};   // name -> AnimationClip
+        function stripRoot(clip) {
+            clip.tracks = clip.tracks.filter(function (t) {
+                return !(t.name.endsWith('.position') && /hips|root|armature/i.test(t.name));
+            });
+            return clip;
+        }
+        (function loadBrawler() {
+            new THREE.GLTFLoader().load('enemies/brawler/mutant.glb', function (g) {
+                mutantProto = g.scene;
+                mutantProto.traverse(function (c) {
+                    if (c.isMesh) {
+                        c.castShadow = true; c.frustumCulled = false;
+                        if (c.material) {
+                            c.material.metalness = 0; c.material.roughness = 0.9;
+                            if (c.material.map) c.material.map.encoding = THREE.sRGBEncoding;
+                            c.material.needsUpdate = true;
+                        }
+                    }
+                });
+                const files = { walk: 'walk.glb', taunt: 'enemies/brawler/taunt.glb', punch: 'enemies/brawler/punch.glb', eslash: 'enemies/brawler/eslash.glb' };  // walk = the hero's clip, shared skeleton
+                let pending = Object.keys(files).length;
+                function done() { if (--pending === 0) spawnLevel(ENEMIES_PER_LEVEL); }
+                Object.keys(files).forEach(function (name) {
+                    new THREE.GLTFLoader().load(files[name], function (cg) {
+                        if (cg.animations && cg.animations[0]) { const cl = cg.animations[0]; cl.name = name; stripRoot(cl); mutantClips[name] = cl; }
+                        done();
+                    }, undefined, done);
+                });
+            }, undefined, function (e) { console.log('mutant.glb failed to load', e); spawnLevel(ENEMIES_PER_LEVEL); });
+        })();
+
+        class Brawler {
+            constructor(x, z) {
+                this.group = new THREE.Group();
+                this.speed = 1.8 + Math.random() * 1.0;
+                this.health = 60 + Math.floor(Math.random() * 20);
+                this.maxHealth = this.health;
+                this.radius = 0.6;
+                this.atkCD = 0;
+                this.tauntTimer = 3 + Math.random() * 5;
+                this.busy = false;          // true while a one-shot (punch/slash/taunt) plays
+                this.mixer = null;
+                this.actions = {};
+                this.idleAction = null;
+                this.walkAction = null;
+                this.moving = false;
+
+                if (mutantProto && THREE.SkeletonUtils) {
+                    const model = THREE.SkeletonUtils.clone(mutantProto);
+                    const bb = new THREE.Box3().setFromObject(model);
+                    const sz = new THREE.Vector3(); bb.getSize(sz);
+                    const sc = (sz.y > 0) ? (2.0 / sz.y) : 1;     // ~2.0m tall brawler
+                    model.scale.setScalar(sc);
+                    const bb2 = new THREE.Box3().setFromObject(model);
+                    model.position.y -= bb2.min.y;                // feet on the ground
+                    model.traverse(function (c) { if (c.isMesh) { c.frustumCulled = false; c.castShadow = true; } });
+                    this.group.add(model);
+
+                    this.mixer = new THREE.AnimationMixer(model);
+                    const self = this;
+                    this.mixer.addEventListener('finished', function () { self.toIdle(); });
+                    ['taunt', 'punch', 'eslash'].forEach(function (n) {
+                        if (mutantClips[n]) {
+                            const a = self.mixer.clipAction(mutantClips[n]);
+                            a.setLoop(THREE.LoopOnce); a.clampWhenFinished = true;
+                            self.actions[n] = a;
+                        }
+                    });
+                    if (mutantClips['walk']) {
+                        this.walkAction = this.mixer.clipAction(mutantClips['walk']);
+                        this.walkAction.setLoop(THREE.LoopRepeat);
+                    }
+                    this.idleAction = this.actions['taunt'] || null;
+                    this.toIdle();
+                } else {
+                    const fb = new THREE.Mesh(new THREE.BoxGeometry(0.8, 1.9, 0.6),
+                        new THREE.MeshStandardMaterial({ color: 0x7a5a3a }));
+                    fb.position.y = 0.95; fb.castShadow = true; this.group.add(fb);
+                }
+
+                const barBg = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.1, 0.08), new THREE.MeshBasicMaterial({ color: 0x330000 }));
+                barBg.position.y = 2.35; this.group.add(barBg);
+                this.healthBar = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.07, 0.1), new THREE.MeshBasicMaterial({ color: 0x00ff00 }));
+                this.healthBar.position.y = 2.35; this.group.add(this.healthBar);
+
+                this.group.position.set(x, 0, z);
+                scene.add(this.group);
+            }
+
+            toIdle() {
+                this.busy = false;
+                this.moving = false;
+                if (this.walkAction) this.walkAction.stop();
+                if (!this.idleAction) return;
+                Object.keys(this.actions).forEach(k => { if (this.actions[k] !== this.idleAction) this.actions[k].stop(); });
+                this.idleAction.reset(); this.idleAction.play();
+                this.idleAction.time = 0; this.idleAction.paused = true;   // hold the taunt's first frame = standing pose
+                this.idleAction.setEffectiveWeight(1);
+            }
+
+            startWalk() {
+                this.busy = false;
+                if (this.idleAction) this.idleAction.paused = true;
+                Object.keys(this.actions).forEach(k => this.actions[k].stop());
+                if (this.walkAction) {
+                    this.walkAction.reset(); this.walkAction.enabled = true;
+                    this.walkAction.setEffectiveWeight(1); this.walkAction.setEffectiveTimeScale(1);
+                    this.walkAction.play();
+                }
+            }
+
+            playOnce(name) {
+                const a = this.actions[name];
+                if (!a) return;
+                this.busy = true;
+                this.moving = false;
+                if (this.walkAction) this.walkAction.stop();
+                Object.keys(this.actions).forEach(k => this.actions[k].stop());
+                a.reset(); a.setEffectiveTimeScale(1.1); a.play();
+            }
+
+            // two fighting styles, chosen at random each strike
+            attack() {
+                if (this.busy || !this.mixer) return;
+                this.playOnce(Math.random() < 0.5 ? 'punch' : 'eslash');
+            }
+
+            update(delta, px, pz) {
+                if (this.mixer) this.mixer.update(delta);
+                const pos = this.group.position;
+                let dx = px - pos.x, dz = pz - pos.z;
+                const dist = Math.hypot(dx, dz);
+                if (dist > 0.001) { dx /= dist; dz /= dist; }
+
+                let sx = 0, sz2 = 0;
+                for (let k = 0; k < avoidCircles.length; k++) {
+                    const c = avoidCircles[k];
+                    const ox = c.x - pos.x, oz = c.z - pos.z;
+                    const od = Math.hypot(ox, oz);
+                    const infl = c.r + this.radius + 2.5;
+                    if (od < infl && od > 0.001) {
+                        const tox = ox / od, toz = oz / od;
+                        const ahead = tox * dx + toz * dz;
+                        if (ahead > 0) {
+                            const strength = (infl - od) / infl * ahead;
+                            let px2 = -toz, pz2 = tox;
+                            if (px2 * dx + pz2 * dz < 0) { px2 = -px2; pz2 = -pz2; }
+                            sx += px2 * strength; sz2 += pz2 * strength;
+                            const buf = c.r + this.radius + 0.3;
+                            if (od < buf) { sx -= tox * (buf - od); sz2 -= toz * (buf - od); }
+                        }
+                    }
+                }
+                let mxx = dx + sx * 1.8, mzz = dz + sz2 * 1.8;
+                const ml = Math.hypot(mxx, mzz);
+                if (ml > 0.001) { mxx /= ml; mzz /= ml; }
+
+                const stopDist = 1.5;
+                if (dist > stopDist && !this.busy) {
+                    const move = this.speed * delta;
+                    pos.x += mxx * move; pos.z += mzz * move;
+                }
+                resolveObstacles(pos, this.radius);
+                pos.x = Math.max(-58, Math.min(58, pos.x));
+                pos.z = Math.max(-58, Math.min(58, pos.z));
+                this.group.rotation.y = Math.atan2(px - pos.x, pz - pos.z);   // face the player (+z = Mixamo forward)
+
+                // locomotion: walk while chasing (hero's walk clip), hold + intermittent taunt while standing
+                if (!this.busy) {
+                    const wantWalk = this.moving ? (dist > stopDist) : (dist > stopDist + 0.45);
+                    if (wantWalk && !this.moving) { this.startWalk(); this.moving = true; }
+                    else if (!wantWalk && this.moving) { this.toIdle(); }
+                    if (wantWalk) {
+                        this.tauntTimer = 3 + Math.random() * 5;
+                    } else {
+                        this.tauntTimer -= delta;
+                        if (this.tauntTimer <= 0) { this.tauntTimer = 4 + Math.random() * 6; this.playOnce('taunt'); }
+                    }
+                }
+
+                const hp = Math.max(0, this.health / this.maxHealth);
+                this.healthBar.scale.x = hp;
+                this.healthBar.material.color.setHex(hp > 0.6 ? 0x00ff00 : (hp > 0.3 ? 0xffaa00 : 0xff0000));
+                this.healthBar.position.x = -0.43 * (1 - hp);
+
+                return dist < 1.6;   // attack range
+            }
+
+            takeDamage(amount) { this.health -= amount; return this.health <= 0; }
+
+            remove() {
+                scene.remove(this.group);
+                for (let i = 0; i < 8; i++) {
+                    const particle = new THREE.Mesh(new THREE.SphereGeometry(0.08, 4, 4), new THREE.MeshStandardMaterial({ color: 0xaa3322 }));
+                    particle.position.copy(this.group.position); particle.position.y += 1.0;
+                    scene.add(particle);
+                    setTimeout(() => scene.remove(particle), 400);
+                }
+            }
+        }
+
+        let enemies = [];
+        let enemiesSpawned = false;
+        const ENEMIES_PER_LEVEL = 4;
+        let level = 1;
+        let levelComplete = false;
+        function spawnLevel(n) {
+            for (let i = 0; i < n; i++) {
+                const a = (i / n) * Math.PI * 2 + Math.random() * 0.6;
+                const r = 18 + Math.random() * 16;
+                let x = Math.cos(a) * r, z = Math.sin(a) * r;
+                x = Math.max(-50, Math.min(50, x)); z = Math.max(-50, Math.min(50, z));
+                enemies.push(new Brawler(x, z));
+            }
+            enemiesSpawned = true;
+            const el = document.getElementById("enemiesLeft"); if (el) el.innerText = enemies.length;
+        }
+        let spawnTimer = 0;
+        let gameRunning = true;
+        const keys = { w: false, s: false, a: false, d: false };
+        const dmgIndicator = document.getElementById('damageIndicator');
+        
+        // מיפוי מקשי החצים לאותה תנועה כמו WASD
+        const arrowMap = { arrowup: 'w', arrowdown: 's', arrowleft: 'a', arrowright: 'd' };
+
+        window.addEventListener('keydown', (e) => {
+            const key = e.key.toLowerCase();
+            const mapped = arrowMap[key] || key;
+            if(mapped in keys) { keys[mapped] = true; if(arrowMap[key]) e.preventDefault(); return; }
+            if(key === ' ' || key === 'spacebar') { e.preventDefault(); attack('slash'); }
+            else if(key === 'z') { attack('kick'); }
+        });
+        
+        window.addEventListener('keyup', (e) => {
+            const key = e.key.toLowerCase();
+            const mapped = arrowMap[key] || key;
+            if(mapped in keys) { keys[mapped] = false; if(arrowMap[key]) e.preventDefault(); }
+        });
+        
+        // ---- התקפות: מנגן קליפ פעם אחת ומחזיר נזק לאויבים בטווח ----
+        function playOneShot(name, ts) {
+            const act = actions[name];
+            if(!act || isDead) return 0.3;
+            ts = ts || 2.0;
+            isAttacking = true;
+            if(walkAction) walkAction.fadeOut(0.05);
+            act.reset();
+            act.setEffectiveTimeScale(ts);   // snappy swing so it lands before the enemy closes in
+            act.fadeIn(0.03).play();
+            const clip = act.getClip();
+            return (clip ? clip.duration : 0.6) / ts;
+        }
+
+        function meleeAttack(damage, range) {
+            let hitCount = 0;
+            for(let i = enemies.length - 1; i >= 0; i--) {
+                const e = enemies[i];
+                const dist = Math.hypot(e.group.position.x - playerPos.x, e.group.position.z - playerPos.z);
+                if(dist < range) {
+                    const died = e.takeDamage(damage);
+                    hitCount++;
+                    if(died) {
+                        e.remove();
+                        enemies.splice(i, 1);
+                        score += 100;
+                        enemiesKilled++;
+                        document.getElementById('scoreValue').innerText = score;
+                        document.getElementById('enemiesLeft').innerText = enemies.length;
+                    }
+                }
+            }
+            if(hitCount > 0) {
+                dmgIndicator.style.backgroundColor = 'rgba(255, 200, 0, 0.2)';
+                setTimeout(() => { dmgIndicator.style.backgroundColor = 'rgba(255,0,0,0)'; }, 100);
+            }
+        }
+
+        // sword slash = טווח ארוך ונזק גבוה · kick = טווח קצר, נזק נמוך + הדיפה
+        function attack(kind) {
+            if(!gameRunning || isDead || attackTimer > 0) return;   // ignore spam mid-swing (kills the restart jitter)
+            const dur = playOneShot(kind === 'kick' ? 'kick' : 'slash', 2.0);
+            attackTimer = Math.max(0.22, dur * 0.85);               // locked out until the swing is nearly done
+            if(kind === 'slash') meleeAttack(45, 3.2);
+            else if(kind === 'kick') meleeAttack(26, 2.4);
+        }
+
+        // לחיצת עכבר = חיתוך חרב
+        window.addEventListener('click', () => attack('slash'));
+
+        // ==================== bedienung per touch (joystick + tasten) ====================
+        let touchFwd = 0, touchTurn = 0;
+        const isTouch = ('ontouchstart' in window) || navigator.maxTouchPoints > 0
+                        || /[?&]touch=1/.test(location.search);
+        if (isTouch) {
+            document.body.classList.add('touch');
+            const joyBase = document.getElementById('joyBase');
+            const joyKnob = document.getElementById('joyKnob');
+            const R = 55;            // max knob travel (px)
+            let joyId = null;        // identifier of the finger driving the stick
+
+            function pickTouch(e) {
+                if (!e.changedTouches) return e;        // mouse fallback
+                const all = e.touches.length ? e.touches : e.changedTouches;
+                for (let i = 0; i < all.length; i++)
+                    if (all[i].identifier === joyId) return all[i];
+                return null;
+            }
+            function joyMove(e) {
+                const t = pickTouch(e);
+                if (!t) return;
+                const rect = joyBase.getBoundingClientRect();
+                const cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
+                let dx = t.clientX - cx, dy = t.clientY - cy;
+                const len = Math.hypot(dx, dy);
+                if (len > R) { dx = dx / len * R; dy = dy / len * R; }
+                joyKnob.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+                touchTurn = -dx / R;   // push right -> turn right
+                touchFwd  = -dy / R;   // push up    -> walk forward
+            }
+            function joyEnd() {
+                joyId = null; touchFwd = 0; touchTurn = 0;
+                joyKnob.style.transform = 'translate(0,0)';
+            }
+            joyBase.addEventListener('touchstart', function (e) {
+                e.preventDefault();
+                joyId = e.changedTouches[0].identifier; joyMove(e);
+            }, { passive: false });
+            joyBase.addEventListener('touchmove',  function (e) { e.preventDefault(); joyMove(e); }, { passive: false });
+            joyBase.addEventListener('touchend',   function (e) { e.preventDefault(); joyEnd(); },  { passive: false });
+            joyBase.addEventListener('touchcancel',function (e) { e.preventDefault(); joyEnd(); },  { passive: false });
+
+            function bindBtn(id, kind) {
+                document.getElementById(id).addEventListener('touchstart', function (e) {
+                    e.preventDefault(); attack(kind);
+                }, { passive: false });
+            }
+            bindBtn('btnSlash', 'slash');
+            bindBtn('btnKick',  'kick');
+        }
+        
+        // ---- viewport: crisp on hi-dpi phones, constant HORIZONTAL fov across aspect ----
+        const BASE_VFOV = 65;            // vertical fov at the reference landscape aspect
+        const REF_ASPECT = 16 / 9;
+        function applyViewport() {
+            const w = window.innerWidth, h = window.innerHeight;
+            const aspect = (h > 0) ? w / h : REF_ASPECT;
+            camera.aspect = aspect;
+            if (aspect < REF_ASPECT) {
+                // taller/narrower than reference (portrait phone): widen vertical fov
+                // so the horizontal field stays the same instead of zooming into the hero
+                const hfov = 2 * Math.atan(Math.tan(BASE_VFOV * Math.PI / 360) * REF_ASPECT);
+                camera.fov = Math.min(2 * Math.atan(Math.tan(hfov / 2) / aspect) * 180 / Math.PI, 100);
+            } else {
+                camera.fov = BASE_VFOV;
+            }
+            camera.updateProjectionMatrix();
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));   // cap at 2x for perf
+            renderer.setSize(w, h);
+        }
+        window.addEventListener('resize', applyViewport);
+        window.addEventListener('orientationchange', applyViewport);
+        applyViewport();
+        
+        // play the walk only while moving; freeze on the spot when idle
+        function updateLocomotion(wantMove) {
+            if(!walkAction || isDead || isAttacking) return;
+            if(wantMove) {
+                walkAction.paused = false;
+                walkAction.setEffectiveTimeScale(1);
+                if(!walkAction.isRunning()) { walkAction.reset(); walkAction.play(); }
+            } else {
+                walkAction.paused = true;   // hold the standing pose
+            }
+        }
+
+        // ==================== לולאת עדכון המשחק המרכזית ====================
+        let cameraBob = 0;
+        
+        function gameLoop() {
+            let delta = clock.getDelta();
+            if(delta > 0.05) delta = 0.05;   // clamp spikes (GC / tab-focus) so the hero never teleports
+            
+            // עדכון האנימציה של דמות ה-FBX שלך
+            if (mixer) mixer.update(delta);
+            
+            if(gameRunning) {
+                // tank controls: forward/back move along the hero's facing, left/right turn the body
+                let fwd = 0;          // +1 forward, -1 back
+                if(keys.w) fwd += 1;
+                if(keys.s) fwd -= 1;
+                let turn = 0;         // +1 left, -1 right
+                if(keys.a) turn += 1;
+                if(keys.d) turn -= 1;
+                fwd  = Math.max(-1, Math.min(1, fwd  + touchFwd));    // analog touch joystick
+                turn = Math.max(-1, Math.min(1, turn + touchTurn));
+
+                const turnSpeed = 2.8;   // rad/sec
+                if(turn !== 0) playerGroup.rotation.y += turn * turnSpeed * delta;
+
+                if(fwd !== 0) {
+                    const yaw = playerGroup.rotation.y;
+                    const speed = 6.0;
+                    playerPos.x += Math.sin(yaw) * fwd * speed * delta;
+                    playerPos.z += Math.cos(yaw) * fwd * speed * delta;
+                }
+
+                updateLocomotion(Math.abs(fwd) > 0.05 || Math.abs(turn) > 0.05);
+                
+                if(attackTimer > 0) attackTimer -= delta;
+                
+                for(let i = 0; i < enemies.length; i++) {
+                    const e = enemies[i];
+                    const attacked = e.update(delta, playerPos.x, playerPos.z);
+                    e.atkCD = (e.atkCD || 0) - delta;
+                    if(attacked && e.atkCD <= 0) {
+                        e.atkCD = 0.9;          // each enemy lands at most one hit every 0.9s (no per-frame melt)
+                        if(e.attack) e.attack();   // play a fighting move (punch or sword slash, at random)
+                        playerHealth -= 8;
+
+                        const dx = e.group.position.x - playerPos.x;
+                        const dz = e.group.position.z - playerPos.z;
+                        const len = Math.hypot(dx, dz);
+                        if(len > 0.01) {
+                            playerPos.x -= (dx / len) * 0.5;
+                            playerPos.z -= (dz / len) * 0.5;
+                        }
+                        dmgIndicator.style.backgroundColor = 'rgba(255, 0, 0, 0.4)';
+                        setTimeout(() => { dmgIndicator.style.backgroundColor = 'rgba(255,0,0,0)'; }, 150);
+                    }
+                }
+                
+                const bound = 55;
+                playerPos.x = Math.max(-bound, Math.min(bound, playerPos.x));
+                playerPos.z = Math.max(-bound, Math.min(bound, playerPos.z));
+                resolveObstacles(playerPos, 0.55);
+                playerGroup.position.set(playerPos.x, playerGroup.position.y, playerPos.z);
+
+                playerHealth = Math.max(0, playerHealth);
+                const hpPercent = playerHealth / 100;
+                const fillElement = document.getElementById('healthFill');
+                fillElement.style.width = (hpPercent * 100) + '%';
+                fillElement.style.backgroundColor = hpPercent > 0.6 ? '#00ff00' : (hpPercent > 0.3 ? '#ffaa00' : '#ff0000');
+
+                // סרגל הבריאות התלת-מימדי מעל הראש (billboard לכיוון המצלמה)
+                if(heroBar.visible) {
+                    heroBar.position.set(playerPos.x, TARGET_HEIGHT + 0.55, playerPos.z);
+                    heroBar.quaternion.copy(camera.quaternion);
+                    heroBarFill.scale.x = Math.max(0.001, hpPercent);
+                    heroBarFill.position.x = -((HERO_BAR_W - 0.06) / 2) * (1 - hpPercent);
+                    heroBarFill.material.color.setHex(hpPercent > 0.6 ? 0x00ff00 : (hpPercent > 0.3 ? 0xffaa00 : 0xff0000));
+                }
+                
+                // level cleared: all enemies defeated
+                if(enemiesSpawned && !levelComplete && enemies.length === 0) {
+                    levelComplete = true;
+                    gameRunning = false;
+                    document.getElementById('goTitle').innerHTML = '🏆 LEVEL ' + level + ' GESCHAFFT! 🏆';
+                    document.getElementById('finalScore').innerText = score;
+                    document.getElementById('enemiesKilled').innerText = enemiesKilled;
+                    setTimeout(function(){ document.getElementById('gameOverScreen').style.display = 'block'; }, 600);
+                }
+
+                
+                
+                if(playerHealth <= 0 && !isDead) {
+                    isDead = true;
+                    gameRunning = false;
+                    document.getElementById('goTitle').innerHTML = '💀 GAME OVER 💀';
+                    // מנגן את אנימציית המוות פעם אחת ומקפיא בסוף
+                    if(walkAction) walkAction.fadeOut(0.2);
+                    if(actions['death']) { actions['death'].reset(); actions['death'].fadeIn(0.2).play(); }
+                    document.getElementById('finalScore').innerText = score;
+                    document.getElementById('enemiesKilled').innerText = enemiesKilled;
+                    // נותנים לאנימציית המוות להתנגן לפני מסך הסיום
+                    setTimeout(() => { document.getElementById('gameOverScreen').style.display = 'block'; }, 1800);
+                }
+            }
+            
+            // third-person camera, just above the hero's height (not top-down)
+            const camDist = 6.5, camHeight = 2.6, lookHeight = 1.5;
+            const yaw = playerGroup.rotation.y;
+            const fwdX = Math.sin(yaw), fwdZ = Math.cos(yaw);
+            const desX = playerPos.x - fwdX * camDist;
+            const desZ = playerPos.z - fwdZ * camDist;
+            camera.position.x += (desX - camera.position.x) * 0.1;
+            camera.position.z += (desZ - camera.position.z) * 0.1;
+            camera.position.y += (camHeight - camera.position.y) * 0.1;
+            // pin the camera to a fixed-radius ring around the hero so turning orbits
+            // instead of letting the lerp cut a chord through him ("rushing in")
+            const cdx = camera.position.x - playerPos.x, cdz = camera.position.z - playerPos.z;
+            const chd = Math.hypot(cdx, cdz);
+            if(chd > 0.001) { const kk = camDist / chd; camera.position.x = playerPos.x + cdx * kk; camera.position.z = playerPos.z + cdz * kk; }
+            camera.lookAt(playerPos.x, lookHeight, playerPos.z);
+            
+            renderer.render(scene, camera);
+            requestAnimationFrame(gameLoop);
+        }
+        
+        // אפקט חלקיקים באוויר
+        const particleSys = new THREE.BufferGeometry();
+        const particleCount = 120;
+        const particlePos = new Float32Array(particleCount * 3);
+        for(let i = 0; i < particleCount; i++) {
+            particlePos[i*3] = (Math.random() - 0.5) * 130;
+            particlePos[i*3+1] = Math.random() * 8;
+            particlePos[i*3+2] = (Math.random() - 0.5) * 130;
+        }
+        particleSys.setAttribute('position', new THREE.BufferAttribute(particlePos, 3));
+        const particles = new THREE.Points(particleSys, new THREE.PointsMaterial({ color: 0x8a99bb, size: 0.05, transparent: true, opacity: 0.5 }));
+        scene.add(particles);
+        
+        function rotateParticles() {
+            particles.rotation.y += 0.002;
+            requestAnimationFrame(rotateParticles);
+        }
+        
+        // enemies spawn once the brawler model + clips finish loading (see loadBrawler above)
+        gameLoop();
+        rotateParticles();
+    </script>
+</body>
+</html>
